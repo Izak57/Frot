@@ -1,0 +1,16 @@
+[Script Info]
+Title: Subtitle 
+ScriptType: v4.00+
+Collisions: Normal
+PlayResX: 1080
+Video FPS: 60.000
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,NT Somic-Bold,90,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,3,0,5,10,10,30,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
