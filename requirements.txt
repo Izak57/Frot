@@ -1,5 +1,2 @@
 whisper
-subprocess
-datetime
-os
-typing
+tabulate

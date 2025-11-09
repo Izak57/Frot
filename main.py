@@ -1,8 +1,9 @@
-import subtitle
-from datetime import datetime
 from os import listdir
-from typing import cast , List
+from datetime import datetime
+
 from tabulate import tabulate
+import subtitle
+
 
 # CENTER => 540,960
 
@@ -12,57 +13,58 @@ Frot = r"""
   / /_  / ___/ __ \/ __/
  / __/ / /  / /_/ / /_  
 /_/   /_/   \____/\__/  
-                        
+
 """
 
-def main() :
+log = lambda: f"[{datetime.now()}]"
+
+
+def main():
     print(Frot , end="")
 
-    ass_folder_content = cast(List , listdir("Template\\ASS"))
+    ass_folder_content = listdir("Template/ASS")
 
-    if not ass_folder_content :
-        input(f"[{datetime.now()}] you must add at least 1 template to the template folder.")
-        exit(0)
+    if not ass_folder_content:
+        input(f"{log()} you must add at least 1 template to the template folder.")
+        exit(1)
 
-    table = cast(List , [])
+    table = [
+        [str(index), str(value)]
+        for index, value in enumerate(ass_folder_content)
+    ]
 
-    for index,value in enumerate(ass_folder_content) :
-        table.append([f"{index}", f"{value}"])
-
-    print(tabulate(tabular_data=table ,tablefmt="rounded_grid") , "\n")
+    print(tabulate(tabular_data=table ,tablefmt="rounded_grid"), "\n")
 
     while True:
-        user = input(f"[{datetime.now()}] Select a template -> ").strip()
+        template_iuser = input(f"{log()} Select a template -> ").strip()
         try:
-            choice = int(user)
+            template_i = int(template_iuser)
         except ValueError:
             continue
-        if 0 <= choice < len(ass_folder_content):
+
+        if 0 <= template_i < len(ass_folder_content):
             break
 
-    word_by_word = input(f"[{datetime.now()}] Word by word (Y/N) ? -> ").strip().upper()
+    ass_template_file = ass_folder_content[template_i]
 
-    if word_by_word == "Y" : 
-        word = True
-    else :
-        word = False
-    
+    word_by_word = input(f"{log()} Word by word (Y/N) ? -> ") \
+        .strip().upper() == "Y"
+
     while True:
-        pos_input = input(f"[{datetime.now()}] Text Position (x,y) -> ").strip()
+        pos_input = input(f"{log()} Text Position (x,y) -> ").strip()
         try:
-            x_str, y_str = [p.strip() for p in pos_input.split(",", 1)]
-            x = int(float(x_str))
-            y = int(float(y_str))
-            position = (x, y)
+            x_str, y_str = pos_input.split(",", 1)
+            x = int(float(x_str.strip()))
+            y = int(float(y_str.strip()))
             break
         except Exception:
             continue
 
-    video = cast(str , input(f"[{datetime.now()}] Video -> "))
+    video = None
+    while not video: 
+        video = input(f"{log()} Video -> ")
 
-    while not video : 
-        video = cast(str , input(f"[{datetime.now()}] Video -> "))
+    subtitle.process_subtitle(video , ass_template_file, word_by_word, (x, y))
 
-    subtitle.process_subtitle(video , ass_folder_content[choice], word , position)
-
-main()
+if __name__ == "__main__":
+    main()

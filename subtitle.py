@@ -1,12 +1,15 @@
-import whisper
-import subprocess
+from typing import Any, cast
 from os import path, makedirs
 from datetime import datetime
-from typing import List, Dict, Any, cast
+from subprocess import run as runproc
 
-def check_path(dir_folder: str) -> None:
-    if not path.exists(dir_folder):
-        makedirs(dir_folder)
+import whisper
+
+
+def check_path(folderr: str) -> None:
+    if not path.exists(folderr):
+        makedirs(folderr)
+
 
 def to_ass_time(seconds: float) -> str:
     h = int(seconds // 3600)
@@ -15,27 +18,27 @@ def to_ass_time(seconds: float) -> str:
     cs = int((seconds * 100) % 100)
     return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
 
-def process_subtitle(video_name: str, ass_template_file: str, word_by_word: bool , text_position : tuple) -> None:
 
-    output_dirs = cast(List[str] , ["videos", "font"])  # Yeah , crazy system ik
+def process_subtitle(video_name: str, ass_template_file: str,
+                     word_by_word: bool, text_position: tuple) -> None:
 
-    with open(f"Template\\ASS\\{ass_template_file}", 'r', encoding="utf-8") as f:
+    output_dirs = ["videos", "font"]  # Yeah , crazy system ik
+
+    with open(f"Template/ASS/{ass_template_file}", 'r', encoding="utf-8") as f:
         start_ASS = cast(str , f.read())
 
     for key in output_dirs:
-        check_path(f"output\\{key}")
-
+        check_path(f"output/{key}")
     model = whisper.load_model("medium")
 
-    result= cast(Dict[str, Any], model.transcribe(video_name, word_timestamps=True))
-    lines = cast(List[str] , [])
+    result = cast(dict[str, Any], model.transcribe(video_name, word_timestamps=True))
+    lines: list[str] = []
 
-    for segment in cast(List[Dict[str, Any]], result["segments"]):
-
+    for segment in cast(list[dict[str, Any]], result["segments"]):
         if word_by_word:
-
-            words = cast(List[Dict[str, Any]], segment["words"])
+            words = cast(list[dict[str, Any]], segment["words"])
             i = 0
+
             while i < len(words):
                 current_text = str(words[i]["word"])
                 
@@ -54,8 +57,7 @@ def process_subtitle(video_name: str, ass_template_file: str, word_by_word: bool
                 
                 lines.append(dialogue_time + dialogue_text)
                 i += 1
-            
-        
+
         else:
             start = to_ass_time(float(segment["start"]))
             end = to_ass_time(float(segment["end"]))
@@ -69,10 +71,10 @@ def process_subtitle(video_name: str, ass_template_file: str, word_by_word: bool
 
     file_name = f"output_{int(datetime.timestamp(datetime.now()))}.ass"
 
-    with open(f"output\\{output_dirs[1]}\\{file_name}", "w", encoding="utf-8") as f:
+    with open(f"output/{output_dirs[1]}/{file_name}", "w", encoding="utf-8") as f:
         f.write(start_ASS + "\n".join(lines))
 
-    subprocess.run([
+    runproc([
         "ffmpeg", "-i", video_name,
         "-vf", f"ass=output/font/{file_name}",
         "-c:a", "copy", f"output/videos/final_video_{int(datetime.timestamp(datetime.now()))}.mp4"
